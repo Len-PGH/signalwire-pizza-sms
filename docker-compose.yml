@@ -1,0 +1,35 @@
+# Stand-alone compose file for signalwire-pizza-sms.
+#
+# Usage:
+#   cp .env.example .env
+#   # fill in SIGNALWIRE_* and SWML_BASIC_AUTH_PASSWORD at minimum
+#   docker compose up -d --build
+#
+# The container needs to be reachable from SignalWire's network. For a
+# laptop, expose it through a tunnel (cloudflared, ngrok, tailscale
+# funnel) and set PUBLIC_BASE_URL accordingly in .env.
+
+services:
+  pizza:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - PORT=5000
+      - ORDERS_DB_PATH=/data/orders.sqlite3
+    ports:
+      - "${HOST_PORT:-5000}:5000"
+    volumes:
+      - pizza_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "-u",
+             "${SWML_BASIC_AUTH_USER:-signalwire}:${SWML_BASIC_AUTH_PASSWORD}",
+             "http://localhost:5000/swml-message"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  pizza_data:

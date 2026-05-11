@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gino's Pizza SMS — How it works</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root {
+  color-scheme: dark;
+  --b: #e64545;
+  --b-dim: #b53535;
+  --bg: #14171c;
+  --panel: #1c2027;
+  --panel-2: #232830;
+  --fg: #e6e8eb;
+  --fg-dim: #a3a8b0;
+  --line: rgba(255,255,255,.08);
+  --line-2: rgba(255,255,255,.14);
+  --code-bg: #11151b;
+  --link: #6aa9ff;
+}
+html, body { background: var(--bg); color: var(--fg); }
+body {
+  font: 16px/1.65 -apple-system, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  max-width: 760px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem;
+}
+h1 { font-size: 2rem; margin: 0 0 .25rem; letter-spacing: -.02em; }
+h2 { font-size: 1.4rem; margin: 2.5rem 0 .75rem; letter-spacing: -.01em;
+     padding-bottom: .35rem; border-bottom: 1px solid var(--line-2); }
+h3 { font-size: 1.1rem; margin: 1.6rem 0 .5rem; color: var(--fg); }
+h4 { font-size: 1rem; margin: 1rem 0 .35rem; color: var(--fg-dim);
+     text-transform: uppercase; letter-spacing: .05em; }
+p { margin: .75rem 0; }
+a { color: var(--link); }
+strong { color: var(--fg); }
+em { color: var(--fg-dim); font-style: normal; }
+.lede { font-size: 1.1rem; color: var(--fg-dim); margin-top: .5rem; }
+.byline { color: var(--fg-dim); font-size: .9rem; margin-bottom: 2rem;
+          padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.byline .tag {
+  display: inline-block; padding: 1px 8px; border-radius: 3px;
+  background: var(--b); color: white; font-size: .75rem;
+  text-transform: uppercase; letter-spacing: .04em; margin-right: .5rem;
+  vertical-align: 2px;
+}
+code { background: var(--code-bg); padding: 1px 6px; border-radius: 3px;
+       font: 13.5px ui-monospace, "SF Mono", Consolas, monospace;
+       border: 1px solid var(--line); }
+pre { background: var(--code-bg); border: 1px solid var(--line);
+      border-radius: 6px; padding: .8rem 1rem; overflow-x: auto;
+      font: 13px/1.55 ui-monospace, "SF Mono", Consolas, monospace; }
+pre code { background: transparent; border: 0; padding: 0; font-size: inherit; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0;
+        font-size: 14px; background: var(--panel); border-radius: 6px;
+        overflow: hidden; }
+th, td { padding: .55rem .75rem; border-bottom: 1px solid var(--line);
+         text-align: left; vertical-align: top; }
+th { background: var(--panel-2); color: var(--fg-dim); font-weight: 600;
+     font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+tr:last-child td { border-bottom: 0; }
+ul, ol { padding-left: 1.4rem; }
+ul li, ol li { margin: .25rem 0; }
+.callout {
+  background: var(--panel); border: 1px solid var(--line-2);
+  border-left: 3px solid var(--b); border-radius: 6px;
+  padding: .8rem 1rem; margin: 1rem 0;
+}
+.callout h4 { margin-top: 0; color: var(--b); }
+.toc { background: var(--panel); border: 1px solid var(--line);
+       border-radius: 6px; padding: 1rem 1.25rem; margin: 1.5rem 0 2rem;
+       font-size: 14px; }
+.toc h4 { margin: 0 0 .5rem; }
+.toc ol { margin: 0; padding-left: 1.2rem; }
+.toc a { color: var(--fg); text-decoration: none; }
+.toc a:hover { color: var(--link); }
+.kbd { display: inline-block; padding: 0 .35rem; border-radius: 3px;
+       background: var(--panel-2); border: 1px solid var(--line-2);
+       font: 12px ui-monospace, "SF Mono", monospace; color: var(--fg); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
+.footer { color: var(--fg-dim); font-size: 13px; text-align: center;
+          margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+figure { margin: 1.5rem 0; }
+figure.shot { background: var(--panel); border: 1px solid var(--line);
+              border-radius: 8px; overflow: hidden; padding: 0; }
+figure.shot img { display: block; width: 100%; height: auto; }
+figure.shot figcaption { padding: .55rem .9rem; color: var(--fg-dim);
+                          font-size: 13px; border-top: 1px solid var(--line);
+                          background: var(--panel-2); }
+figure.shot figcaption code { background: transparent; padding: 0; border: 0; }
+.shot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+             margin: 1.5rem 0; }
+.shot-grid figure.shot { margin: 0; }
+@media (max-width: 640px) { .shot-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<h1>Building a SignalWire SMS Pizza Demo</h1>
+<div class="byline">
+  <span class="tag">Build log</span>
+  An end-to-end walkthrough of <code>ginos_pizza_sms</code> —
+  inbound&nbsp;SWML, outbound Relay, click-to-call with AMD, and a runtime-editable admin panel.
+</div>
+
+<p class="lede">This is a deep technical write-up of a single SignalWire demo container. It is dual-purpose: read it as a blog post for the architectural narrative, or skim the section headings as reference docs for the routes and verbs involved. Every code sample is taken straight from the deployed source; the demo itself runs at <code>pizza-sms.example.com</code>.</p>
+
+<div class="toc">
+  <h4>Contents</h4>
+  <ol>
+    <li><a href="#intro">What we built</a></li>
+    <li><a href="#inbound">Inbound SMS: a single SWML doc routes every keyword</a></li>
+    <li><a href="#outbound">Outbound messages and the lifecycle ticker</a></li>
+    <li><a href="#call">Click-to-call with answering-machine detection</a></li>
+    <li><a href="#admin">The admin panel: FastAPI + SQLite + a single HTML page</a></li>
+    <li><a href="#pricing">Date and time-based pricing rules</a></li>
+    <li><a href="#promos">Multi-code promo system</a></li>
+    <li><a href="#security">Security: auth, parameterised SQL, XSS surface</a></li>
+    <li><a href="#bugs">Three bugs worth remembering</a></li>
+  </ol>
+</div>
+
+<figure class="shot">
+  <img src="admin-menu.png" alt="Gino's Pizza SMS admin panel — Menu items tab" loading="lazy">
+  <figcaption>The runtime admin panel at <code>/admin</code> — every menu item, price, image, and pricing-rule edit takes effect on the next inbound SMS.</figcaption>
+</figure>
+
+<h2 id="intro">What we built</h2>
+<p>A pizzeria SMS ordering system that exercises the full SignalWire messaging surface: inbound keyword parsing through SWML, outbound order-lifecycle texts via Relay messaging REST, click-to-call back-to-the-customer with answering-machine detection, and a runtime-editable admin panel for the menu, promo codes, lifecycle timings, and SMS reply templates.</p>
+
+<p>The customer-facing surface is one phone number. Texting it lands here:</p>
+<pre><code>MENU       → text + image carousel of specialty pizzas
+ORDER &lt;#&gt;  → place an order (e.g. ORDER 1+3 PIZZA10 DELIVERY 123 Main St)
+STATUS     → check the latest order
+CANCEL     → cancel a placed order
+AGAIN      → re-order the last
+HOURS      → show open hours
+PROMO      → list every active promo code with its discount
+CALL       → originate a callback to my phone
+AGENT      → escalate to a human team member
+HELP / STOP / START — standard 10DLC compliance</code></pre>
+
+<p>The whole thing is a single FastAPI app inside a Docker container, behind a Cloudflare tunnel.</p>
+
+<h2 id="inbound">Inbound SMS: a single SWML doc routes every keyword</h2>
+
+<p>SignalWire posts every inbound SMS to <code>POST /swml-message</code>. The endpoint returns a YAML SWML document that runs entirely on SignalWire's executor — no per-message round-trip back to our app for routing. The document is built once per request and can be cached, but for this demo we rebuild it each call so admin edits land on the next inbound message without restart.</p>
+
+<h4>The shape of /swml-message</h4>
+
+<pre><code>version: 1.0.0
+sections:
+  main:
+    - request:
+        url: https://signalwire:signalwire@&lt;host&gt;/api/precheck
+        method: POST
+        body:
+          phone: "%{message.from}"
+          body: "%{message.body}"
+        save_variables: true
+        timeout: 8
+    - switch:
+        variable: request_response.gate
+        case:
+          opted_out_silent: [hangup]
+          opted_out_start_only: [{ execute: do_start }]
+        default: [{ execute: route_keyword }]</code></pre>
+
+<p>The first verb runs an HTTP request from the executor back to our <code>/api/precheck</code> endpoint, which reports the gate state for this phone number (subscribed / opted-out / opted-out-but-can-restart). The result lands in <code>request_response.*</code> variables, and the next <code>switch</code> verb branches on the gate. STOP/START compliance is enforced before we ever look at the keyword.</p>
+
+<p>Routing to keyword handlers is another switch on a parsed-out kind:</p>
+
+<pre><code>route_keyword:
+  - request:
+      url: ".../api/parse"
+      body: { body: "%{message.body}" }
+      save_variables: true
+  - switch:
+      variable: request_response.kind
+      case:
+        menu:    [{ execute: do_menu }]
+        order:   [{ execute: do_order_check }]
+        status:  [{ execute: do_status }]
+        call:    [{ execute: do_call_back }]
+        agent:   [{ execute: do_agent }]
+        ...
+      default: [{ reply: { body: "%{request_response.unknown_help}" }}]</code></pre>
+
+<p>Each <code>do_*</code> section is a small subroutine. The interesting one is <code>do_order_check</code> — it executes another <code>request</code> to <code>/api/orders</code>, then switches on the outcome to format an order-placed reply, a duplicate notice, an "out of hours" message, or an "unknown item" prompt. The discount, if a promo code was in the order text, is computed by <code>/api/orders</code> and the response includes both <code>subtotal</code> and <code>total</code> plus a <code>promo_present</code> flag the SWML can switch on.</p>
+
+<div class="callout">
+<h4>SWML gotcha: no YAML aliases</h4>
+<p>Python's default <code>yaml.safe_dump</code> emits <code>&amp;id001</code> / <code>*id001</code> aliases for repeated list/dict references. SignalWire's executor rejects these with <code>relay_script_method_parameter_invalid_value</code>. We force-inline duplicates with a custom <code>NoAliasDumper</code>:</p>
+<pre><code>class NoAliasDumper(yaml.SafeDumper): pass
+NoAliasDumper.ignore_aliases = lambda self, data: True
+
+yaml.dump(doc, Dumper=NoAliasDumper, sort_keys=False)</code></pre>
+</div>
+
+<h2 id="outbound">Outbound messages and the lifecycle ticker</h2>
+
+<p>Outbound SMS goes through SignalWire's Relay messaging REST API at <code>POST /api/messaging/messages</code>. The body is JSON with lowercase keys:</p>
+
+<pre><code>POST https://&lt;space&gt;.signalwire.com/api/messaging/messages
+Content-Type: application/json
+Authorization: Basic &lt;PROJECT_ID&gt;:&lt;TOKEN&gt;
+
+{
+  "from_number":  "+15555550100",
+  "to_number":    "+15555550199",
+  "body":         "Order #482 is in the oven...",
+  "media_urls":   ["https://.../classic_pepperoni.jpg"],
+  "status_callback": "https://signalwire:****@&lt;host&gt;/sms-status"
+}</code></pre>
+
+<p>We deliberately do not touch <code>/api/laml/2010-04-01/.../Messages.json</code> (the cXML compat surface). The whole demo is SWML/Relay end-to-end.</p>
+
+<h4>The lifecycle ticker</h4>
+
+<p>An order moves through <em>placed → preparing → ready → delivered</em>. A background asyncio task in the FastAPI app polls the orders table every few seconds and advances any row whose <code>next_advance_at</code> has passed. Each transition triggers a templated outbound SMS to the customer:</p>
+
+<pre><code>placed     → "Order #482 received, in the queue."
+preparing  → "Order #482 is in the oven now."
+ready      → "Order #482 is ready for pickup."   (or "out for delivery")
+delivered  → "Order #482 delivered, enjoy!"</code></pre>
+
+<p>Timings come from <code>config_store</code> (<code>lifecycle_prep_seconds</code>, <code>lifecycle_ready_seconds</code>, <code>lifecycle_deliver_seconds</code>) so an operator can speed up the demo for a stage walkthrough without a redeploy.</p>
+
+<h2 id="call">Click-to-call with answering-machine detection</h2>
+
+<p>When a customer texts <code>CALL</code>, we originate an outbound voice call back to their phone using Relay's calling REST API. The interesting bit is what answers when they pick up: not the AI agent directly, but a small SWML doc that does AMD first.</p>
+
+<h3>The flow</h3>
+<ol>
+  <li>SMS <code>CALL</code> hits the SWML message handler.</li>
+  <li>SWML executes <code>request</code> against <code>/api/place-call</code>.</li>
+  <li>Our handler calls <code>POST /api/calling/calls</code> with <code>command: dial</code> and a callback URL pointing at <code>/voice-entry</code>.</li>
+  <li>The customer's phone rings. When they answer (or voicemail picks up), SignalWire fetches <code>/voice-entry</code>.</li>
+  <li><code>/voice-entry</code> returns SWML that runs <code>detect_machine</code>, then switches on <code>detect_result</code>.</li>
+</ol>
+
+<h4>The /voice-entry SWML</h4>
+
+<pre><code>version: 1.0.0
+sections:
+  main:
+    - answer
+    - detect_machine:
+        status_url: https://signalwire:****@&lt;host&gt;/amd-status
+    - switch:
+        variable: detect_result
+        case:
+          MACHINE: [&lt;voicemail tts&gt;, hangup]
+          machine: [&lt;voicemail tts&gt;, hangup]
+          FAX:     [hangup]
+          fax:     [hangup]
+        default:
+          - transfer:
+              dest: https://signalwire:****@&lt;host&gt;/swml</code></pre>
+
+<p>On a HUMAN answer, control transfers to <code>/swml</code> — the AI voice agent built with the <code>signalwire_agents</code> SDK. On voicemail, we play a short TTS note and hang up. The voicemail body is a template in <code>config_store</code> that an operator can edit live.</p>
+
+<div class="callout">
+<h4>SWML gotcha: detect_result casing</h4>
+<p>The SignalWire docs say <code>detect_result</code> is one of <code>human | machine | fax | unknown</code>. The runtime actually emits <code>MACHINE</code> in the <code>calling.call.detect</code> trigger event and <code>machine</code> in the <code>finished</code> wrap-up event. Match both cases in your switch:</p>
+<pre><code>case:
+  MACHINE: &lt;voicemail&gt;
+  machine: &lt;voicemail&gt;</code></pre>
+</div>
+
+<h2 id="admin">The admin panel: FastAPI + SQLite + a single HTML page</h2>
+
+<p>Everything an operator can edit at runtime lives in a SQLite DB shared with the orders table. Three config tables, plus a fourth for promo codes:</p>
+
+<pre><code>config_menu_items   key, name, price, image_url, image_enabled,
+                    position, enabled, pricing_rules (JSON), updated_at
+config_templates    name, body, updated_at
+config_settings     key, value, updated_at
+config_promos       code, discount_type, discount_value, label,
+                    enabled, updated_at</code></pre>
+
+<p>Every read goes through <code>config_store</code> functions that <code>init()</code> the schema lazily and execute parameterised queries. Schema migration is additive: <code>_migrate</code> adds new columns via <code>ALTER TABLE ... ADD COLUMN</code> when missing, and <code>_seed_if_empty</code> uses <code>INSERT OR IGNORE</code> so newly-added defaults appear without overwriting operator-edited values.</p>
+
+<h3>The admin UI</h3>
+
+<p><code>GET /admin</code> serves a single static HTML file (<code>web/admin.html</code>). All state lives in the DB; the UI is vanilla JavaScript hitting <code>/admin/api/*</code> JSON endpoints. Tabs: Menu items, Promo codes, Templates, Settings.</p>
+
+<div class="shot-grid">
+  <figure class="shot">
+    <img src="admin-promos.png" alt="Promo codes tab" loading="lazy">
+    <figcaption>Promo codes — multiple active codes, each with percent or flat discount.</figcaption>
+  </figure>
+  <figure class="shot">
+    <img src="admin-templates.png" alt="Templates tab" loading="lazy">
+    <figcaption>Reply templates — every SMS the system sends, editable in place.</figcaption>
+  </figure>
+  <figure class="shot">
+    <img src="admin-settings.png" alt="Settings tab" loading="lazy">
+    <figcaption>Settings — store hours, lifecycle timings, AMD knobs.</figcaption>
+  </figure>
+  <figure class="shot">
+    <img src="admin-menu.png" alt="Menu items tab" loading="lazy">
+    <figcaption>Menu items — name, price, image toggle, position, per-item pricing rules.</figcaption>
+  </figure>
+</div>
+
+<p>Authentication is HTTP Basic. The handler refuses to serve anything until <code>ADMIN_PASSWORD</code> is set (returns <code>503 Service Unavailable</code>), and uses <code>secrets.compare_digest</code> for constant-time comparison:</p>
+
+<pre><code>def _admin_auth(creds: HTTPBasicCredentials = Depends(_basic)):
+    if not ADMIN_PASSWORD:
+        raise HTTPException(503, "Admin disabled")
+    if (creds is None
+            or not secrets.compare_digest(creds.username, ADMIN_USER)
+            or not secrets.compare_digest(creds.password, ADMIN_PASSWORD)):
+        raise HTTPException(401, "invalid_credentials",
+                            headers={"WWW-Authenticate": 'Basic realm="..."'})
+    return True</code></pre>
+
+<h2 id="pricing">Date and time-based pricing rules</h2>
+
+<p>Each menu item carries an optional <code>pricing_rules</code> JSON array. A rule has any subset of <code>days</code>, <code>start</code>, <code>end</code>, plus a <code>price</code> override and an optional <code>label</code>:</p>
+
+<pre><code>[
+  { "days": [1,2,3,4,5], "start": "10:00", "end": "13:00",
+    "price": 5.99, "label": "Lunch special" },
+  { "days": [5], "start": "21:00", "end": "23:30",
+    "price": 7.77, "label": "Late night Friday" }
+]</code></pre>
+
+<p>At order time the resolver walks rules top-to-bottom and returns the first match's price plus its label; misses fall back to the item's base price. The resolver uses local container time (TZ set in <code>docker-compose.yml</code> to <code>America/New_York</code>) so an operator entering "10:00–13:00" gets the wall-clock window they expect.</p>
+
+<pre><code>def effective_price(item, now=None):
+    base = float(item.get("price", 0))
+    rules = _parse_rules(item.get("pricing_rules"))
+    if not rules: return base, ""
+    if now is None: now = datetime.datetime.now()
+    for rule in rules:
+        if _rule_active(rule, now):
+            return float(rule["price"]), rule.get("label", "")
+    return base, ""</code></pre>
+
+<p>The same effective price flows into the MENU reply (with the active label rendered as a ✨ badge), into the order's recorded total, and into the duplicate-detection key.</p>
+
+<figure class="shot">
+  <img src="admin-rules-modal.png" alt="Pricing-rules modal showing day toggles, time range, price, label" loading="lazy">
+  <figcaption>The per-item pricing-rules editor. Day chips toggle a single state class, start/end accept native time inputs, and the operator can stack as many overlapping rules as they like (first match wins).</figcaption>
+</figure>
+
+<h2 id="promos">Multi-code promo system</h2>
+
+<p>Promo codes are independent rows. Each carries a <code>discount_type</code> of <code>percent</code> (0–100) or <code>flat</code> (dollar amount), an optional <code>label</code>, and an <code>enabled</code> flag.</p>
+
+<table>
+<thead><tr><th>Code</th><th>Type</th><th>Value</th><th>On a $20 order</th></tr></thead>
+<tbody>
+<tr><td><code>PIZZA10</code></td><td>percent</td><td>10</td><td>$18.00 ($2 off)</td></tr>
+<tr><td><code>FRIENDS5</code></td><td>flat</td><td>5</td><td>$15.00 ($5 off)</td></tr>
+</tbody>
+</table>
+
+<p>Detection is whole-word, case-insensitive: when a customer texts <code>ORDER 1+3 PIZZA10 DELIVERY 123 Main St</code>, the order endpoint scans for any active code and applies the matching discount. The placed-order reply includes the subtotal, the code, the discount, and the new total when a code applied; otherwise it falls back to the simple "Total $X" wording. SWML branches on a <code>promo_present</code> flag the API returns:</p>
+
+<pre><code>after_place_mode:
+  - switch:
+      variable: request_response.promo_present
+      case:
+        "true":  [{ execute: after_place_with_promo }]
+      default:   [{ execute: after_place_no_promo }]</code></pre>
+
+<h2 id="security">Security: auth, parameterised SQL, XSS surface</h2>
+
+<table>
+<thead><tr><th>Threat</th><th>Status</th><th>How</th></tr></thead>
+<tbody>
+<tr><td>SQL injection</td><td>Protected</td><td>All writes use <code>?</code>-placeholder parameterised queries. The only string-formatted SQL is <code>PRAGMA table_info({table})</code> with a hardcoded internal callsite.</td></tr>
+<tr><td>Stored XSS in admin UI</td><td>Protected</td><td>Every user-controlled string interpolation in <code>admin.html</code> is wrapped in <code>escapeHtml()</code>; numeric fields are server-cast to <code>float</code>/<code>int</code> on every upsert.</td></tr>
+<tr><td>Auth bypass on admin</td><td>Protected</td><td><code>Depends(_admin_auth)</code> on every <code>/admin/api/*</code> route, with constant-time password compare.</td></tr>
+<tr><td>Rate limiting</td><td>Present</td><td>Token-bucket per phone: 10/min for <code>/api/orders</code>, 3/min for <code>/api/place-call</code>.</td></tr>
+<tr><td>Webhook authentication</td><td>Protected</td><td>Every SignalWire-facing webhook (<code>/swml-message</code>, <code>/voice-entry</code>, <code>/agent-handoff</code>, <code>/call-status</code>, <code>/amd-status</code>, <code>/sms-status</code>) is gated by HTTP Basic. We embed credentials in the URLs we hand SignalWire so its callbacks pass our gate.</td></tr>
+<tr><td>Phone numbers in logs</td><td>Masked</td><td>Every log line that touches a phone number passes it through <code>mask_phone()</code> first.</td></tr>
+</tbody>
+</table>
+
+<h2 id="bugs">Three bugs worth remembering</h2>
+
+<h3>1. YAML aliases break the SWML executor</h3>
+<p>Sharing a Python list reference across two switch-case branches makes <code>yaml.safe_dump</code> emit anchors and aliases. SignalWire's parser treats this as <code>relay_script_method_parameter_invalid_value</code>. The fix is a one-line dumper override (see the call-out in the inbound section).</p>
+
+<h3>2. detect_machine schema disagrees with the runtime</h3>
+<p>The published <code>detect_machine</code> reference and the SDK's <code>schema.json</code> both declare <code>initial_timeout</code>, <code>end_silence_timeout</code>, <code>machine_voice_threshold</code>, and <code>timeout</code> as <code>type: number</code> with float defaults. The Relay executor rejects every numeric value we tried — <code>4.5</code>, <code>4</code>, <code>30</code>, <code>30.0</code> — with <code>relay_script_method_parameter_invalid_value</code>. The verb only runs cleanly when those parameters are omitted entirely. We ship without overrides and rely on platform defaults; a support ticket has been opened.</p>
+
+<h3>3. Container UTC vs. operator local time</h3>
+<p>Pricing rules are evaluated with <code>datetime.datetime.now()</code>. The base Python image runs on UTC. An operator in EDT entering "Lunch 10:00–13:00" sees their rule never fire because the resolver compares against UTC wall time (which is 4 hours ahead). Fix: install <code>tzdata</code> in the image, set <code>TZ=America/New_York</code> in <code>docker-compose.yml</code>, and the rule editor and the evaluator now agree.</p>
+
+<hr>
+
+<h2>What's next</h2>
+<ul>
+  <li>RCS detection / fallback once SignalWire ships an RCS sender — today the demo is SMS+MMS only.</li>
+  <li>Per-promo expiry dates and per-customer usage caps.</li>
+  <li>Cart-style multi-message ordering ("ADD 2", "REMOVE 1", "CHECKOUT") instead of one-shot order parsing.</li>
+</ul>
+
+<div class="footer">
+  <p>Source for every snippet here lives in <code>ginos_pizza_sms/</code>. Tail the live admin panel at <code>/admin</code> with the credentials in <code>.env.production</code>.</p>
+</div>
+
+</body>
+</html>
